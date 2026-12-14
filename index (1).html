@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#16834a">
+  <title>MadaEarn Madagascar</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4faf5; color: #193b2a; }
+    header { background: #fff; padding: 17px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px #0000000a; }
+    .logo { font-size: 23px; font-weight: bold; color: #16834a; }
+    .hero { text-align: center; padding: 38px 20px; background: linear-gradient(145deg, #dff5e6, #fff); }
+    h1, h2 { color: #126b3b; }
+    .hero h1 { font-size: 30px; }
+    .hero p { line-height: 1.6; color: #52675a; }
+    section { padding: 22px 18px; max-width: 650px; margin: auto; }
+    .card { background: #fff; padding: 21px; border-radius: 16px; margin: 15px 0; box-shadow: 0 3px 15px #0000000a; }
+    input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #d5e3d8; border-radius: 10px; font-size: 16px; }
+    button, .btn { display: block; width: 100%; padding: 14px 18px; background: #16834a; color: #fff; border: 0; border-radius: 10px; font-size: 16px; font-weight: bold; text-align: center; text-decoration: none; margin-top: 12px; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    .link { display: block; color: #16834a; text-align: center; margin-top: 16px; text-decoration: underline; background: none; border: 0; }
+    .message { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    .hidden { display: none !important; }
+    .tag { display: inline-block; background: #e5f5e9; color: #16834a; padding: 6px 10px; border-radius: 20px; font-size: 12px; }
+    .price { font-weight: bold; color: #16834a; font-size: 18px; }
+    .small { font-size: 13px; color: #718076; }
+    .notice { background: #fff5df; padding: 14px; border-radius: 12px; color: #76551c; font-size: 13px; line-height: 1.5; }
+    footer { text-align: center; padding: 25px; background: #e6f4e9; color: #52675a; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🌿 MadaEarn</div>
+    <div>🇲🇬 Madagascar</div>
+  </header>
+
+  <div class="hero">
+    <h1>Gagne avec des missions simples !</h1>
+    <p>Découvre des opportunités en ligne et réalise des missions accessibles partout à Madagascar.</p>
+    <a href="#auth" class="btn">Créer mon compte</a>
+  </div>
+
+  <section id="auth">
+    <div class="card" id="authCard">
+      <h2 id="formTitle">Créer mon compte</h2>
+      <input id="name" type="text" autocomplete="name" placeholder="Ton nom complet">
+      <input id="email" type="email" autocomplete="email" placeholder="Ton adresse e-mail">
+      <input id="password" type="password" autocomplete="new-password" placeholder="Mot de passe (6 caractères minimum)">
+      <button id="submitBtn" type="button">Créer mon compte</button>
+      <button class="link" id="toggleBtn" type="button">Déjà un compte ? Me connecter</button>
+      <p class="message" id="message" aria-live="polite"></p>
+    </div>
+
+    <div class="card hidden" id="accountCard">
+      <h2>🌱 Mon espace MadaEarn</h2>
+      <p id="welcome"></p>
+      <p>Ton compte est connecté.</p>
+      <button id="logoutBtn" type="button">Me déconnecter</button>
+    </div>
+  </section>
+
+  <section id="missions">
+    <h2>🌱 Exemples de missions</h2>
+    <div class="card">
+      <span class="tag">Exemple uniquement</span>
+      <h3>📱 Découverte des réseaux sociaux</h3>
+      <p>Découvre une page et consulte son contenu.</p>
+      <p class="price">500 Ar</p>
+      <p class="small">Récompense indicative — mission non disponible actuellement.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Exemple uniquement</span>
+      <h3>📸 Partage de publication</h3>
+      <p>Partage une publication selon les consignes.</p>
+      <p class="price">1 000 Ar</p>
+      <p class="small">Récompense indicative — mission non disponible actuellement.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Exemple uniquement</span>
+      <h3>📝 Petit sondage</h3>
+      <p>Réponds à quelques questions simples.</p>
+      <p class="price">1 500 Ar</p>
+      <p class="small">Récompense indicative — mission non disponible actuellement.</p>
+    </div>
+    <div class="notice">⚠️ Les missions et récompenses affichées sont des exemples. Aucune rémunération ni aucun retrait MVola n'est encore disponible.</div>
+  </section>
+
+  <footer>
+    <strong>🌿 MadaEarn Madagascar 🇲🇬</strong>
+    <p>Des missions. Des opportunités. Un avenir.</p>
+  </footer>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://actmnrfvaazjfpevsgwi.supabase.co';
+    // Clé Publishable publique fournie précédemment. Ne jamais mettre ici une clé secret/service_role.
+    const SUPABASE_KEY = 'sb_publishable_hROiux9ztlx7yGvW2W_6_Q_JvEuyX_5';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const $ = (id) => document.getElementById(id);
+    let isSignup = true;
+
+    function setMessage(text) { $('message').textContent = text; }
+
+    function toggleForm() {
+      isSignup = !isSignup;
+      $('name').classList.toggle('hidden', !isSignup);
+      $('name').required = isSignup;
+      $('password').autocomplete = isSignup ? 'new-password' : 'current-password';
+      $('formTitle').textContent = isSignup ? 'Créer mon compte' : 'Me connecter';
+      $('submitBtn').textContent = isSignup ? 'Créer mon compte' : 'Me connecter';
+      $('toggleBtn').textContent = isSignup ? 'Déjà un compte ? Me connecter' : 'Pas encore de compte ? Créer un compte';
+      setMessage('');
+    }
+
+    function showAccount(user) {
+      $('authCard').classList.add('hidden');
+      $('accountCard').classList.remove('hidden');
+      $('welcome').textContent = 'Bienvenue ' + (user.user_metadata?.full_name || user.email || '') + ' !';
+    }
+
+    async function authenticate() {
+      const name = $('name').value.trim();
+      const email = $('email').value.trim();
+      const password = $('password').value;
+      const button = $('submitBtn');
+
+      if (!email || password.length < 6 || (isSignup && !name)) {
+        setMessage('Remplis tous les champs correctement. Le mot de passe doit contenir au moins 6 caractères.');
+        return;
+      }
+
+      button.disabled = true;
+      setMessage('Patiente un instant...');
+      try {
+        let result;
+        if (isSignup) {
+          result = await supabase.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: name } }
+          });
+        } else {
+          result = await supabase.auth.signInWithPassword({ email, password });
+        }
+
+        if (result.error) throw result.error;
+
+        if (isSignup && !result.data.session) {
+          setMessage('Compte créé ! Vérifie ta boîte e-mail pour confirmer ton inscription avant de te connecter.');
+        } else if (result.data.user) {
+          showAccount(result.data.user);
+        } else {
+          setMessage('Demande traitée. Vérifie ta boîte e-mail.');
+        }
+      } catch (error) {
+        setMessage('Erreur : ' + (error.message || 'Une erreur est survenue.'));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function logout() {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setMessage('Erreur de déconnexion : ' + error.message);
+        return;
+      }
+      $('accountCard').classList.add('hidden');
+      $('authCard').classList.remove('hidden');
+      setMessage('Tu es déconnecté(e).');
+    }
+
+    $('toggleBtn').addEventListener('click', toggleForm);
+    $('submitBtn').addEventListener('click', authenticate);
+    $('logoutBtn').addEventListener('click', logout);
+
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error) setMessage('Impossible de vérifier la session : ' + error.message);
+    if (session) showAccount(session.user);
+  </script>
+</body>
+</html>
