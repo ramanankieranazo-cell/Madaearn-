@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16834a">
+<title>MadaEarn Madagascar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4faf5;color:#193b2a}
+header{background:#fff;padding:17px 20px;display:flex;justify-content:space-between;box-shadow:0 2px 10px #0000000a}
+.logo{font-size:23px;font-weight:bold;color:#16834a}.hero{text-align:center;padding:36px 20px;background:linear-gradient(145deg,#dff5e6,#fff)}
+h1,h2{color:#126b3b}section{padding:22px 18px;max-width:650px;margin:auto}
+.card{background:white;padding:21px;border-radius:16px;margin:15px 0;box-shadow:0 3px 15px #0000000a}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #d5e3d8;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;background:#16834a;color:#fff;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:10px}
+button:disabled{opacity:.6}.link{background:none;color:#16834a;text-decoration:underline}
+.message{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.hidden{display:none!important}
+.notice{background:#fff5df;padding:14px;border-radius:12px;color:#76551c;font-size:13px;line-height:1.5}
+footer{text-align:center;padding:25px;background:#e6f4e9;color:#52675a}
+</style>
+</head>
+<body>
+<header><div class="logo">🌿 MadaEarn</div><div>🇲🇬 Madagascar</div></header>
+<div class="hero">
+<h1>Bienvenue sur MadaEarn !</h1>
+<p>Les missions accessibles partout à Madagascar.</p>
+</div>
+<section>
+<div class="card" id="authCard">
+<h2 id="formTitle">Créer mon compte</h2>
+<input id="name" type="text" autocomplete="name" placeholder="Ton nom complet">
+<input id="email" type="email" autocomplete="email" placeholder="Ton adresse e-mail">
+<input id="password" type="password" autocomplete="new-password" placeholder="Mot de passe (6 caractères minimum)">
+<button id="submitBtn" type="button">Créer mon compte</button>
+<button class="link" id="toggleBtn" type="button">Déjà un compte ? Me connecter</button>
+<p class="message" id="message" aria-live="polite">Remplis les champs puis appuie sur le bouton.</p>
+</div>
+<div class="card hidden" id="accountCard">
+<h2>🌱 Mon espace MadaEarn</h2><p id="welcome"></p>
+<button id="logoutBtn" type="button">Me déconnecter</button>
+</div>
+</section>
+<section>
+<h2>🌱 Nos missions</h2>
+<div class="card"><h3>📱 Missions accessibles</h3><p>Des petites missions en ligne adaptées à ton quotidien.</p></div>
+<div class="card"><h3>💰 Récompenses en Ariary</h3><p>Les récompenses seront affichées lorsque les missions seront disponibles.</p></div>
+<div class="notice">⚠️ Les missions rémunérées et les retraits MVola ne sont pas encore disponibles. Ne verse aucun argent pour créer un compte.</div>
+</section>
+<footer><strong>🌿 MadaEarn Madagascar 🇲🇬</strong><p>Des missions. Des opportunités. Un avenir.</p></footer>
+<script>
+(function(){
+  const PROJECT_URL = 'https://actmnrfvaazjfpevsgwi.supabase.co';
+  const PUBLIC_KEY = 'sb_publishable_hROiux9ztlx7yGvW2W_6_Q_JvEuyX_5';
+  const $ = id => document.getElementById(id);
+  let signup = true;
+
+  function say(text){ $('message').textContent = text; }
+  function headers(){ return {'Content-Type':'application/json','apikey':PUBLIC_KEY}; }
+
+  $('toggleBtn').addEventListener('click', function(){
+    signup = !signup;
+    $('name').classList.toggle('hidden', !signup);
+    $('formTitle').textContent = signup ? 'Créer mon compte' : 'Me connecter';
+    $('submitBtn').textContent = signup ? 'Créer mon compte' : 'Me connecter';
+    $('toggleBtn').textContent = signup ? 'Déjà un compte ? Me connecter' : 'Pas encore de compte ? Créer un compte';
+    $('password').autocomplete = signup ? 'new-password' : 'current-password';
+    say('Entre ton adresse e-mail et ton mot de passe.');
+  });
+
+  $('submitBtn').addEventListener('click', async function(){
+    const name = $('name').value.trim();
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const btn = $('submitBtn');
+
+    if(!email || password.length < 6 || (signup && !name)){
+      say('Vérifie les champs : nom, adresse e-mail et mot de passe de 6 caractères minimum.');
+      return;
+    }
+
+    btn.disabled = true;
+    say('Connexion à Supabase en cours…');
+    try {
+      const endpoint = signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+      const body = signup
+        ? {email:email, password:password, data:{full_name:name}}
+        : {email:email, password:password};
+
+      const response = await fetch(PROJECT_URL + endpoint, {
+        method:'POST',
+        headers:headers(),
+        body:JSON.stringify(body)
+      });
+      const data = await response.json();
+
+      if(!response.ok){
+        throw new Error(data.msg || data.message || data.error_description || data.error || 'Erreur lors de la demande (' + response.status + ').');
+      }
+
+      if(signup){
+        say('Demande d’inscription envoyée ! Si la confirmation par e-mail est activée, ouvre ta boîte de réception et confirme ton adresse avant de te connecter.');
+      } else {
+        if(data.access_token){
+          localStorage.setItem('madaearn_access_token', data.access_token);
+          localStorage.setItem('madaearn_user_email', email);
+        }
+        $('authCard').classList.add('hidden');
+        $('accountCard').classList.remove('hidden');
+        $('welcome').textContent = 'Bienvenue sur MadaEarn, ' + (data.user && data.user.user_metadata && data.user.user_metadata.full_name ? data.user.user_metadata.full_name : email) + ' !';
+      }
+    } catch(error) {
+      say('Impossible de continuer : ' + error.message + ' Vérifie ta connexion Internet puis réessaie.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', function(){
+    localStorage.removeItem('madaearn_access_token');
+    localStorage.removeItem('madaearn_user_email');
+    $('accountCard').classList.add('hidden');
+    $('authCard').classList.remove('hidden');
+    say('Tu es déconnecté(e).');
+  });
+})();
+</script>
+</body>
+</html>
